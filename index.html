@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relógio - Clone iOS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background-color: #121212;
+            color: #fafafa;
+            height: 100vh;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 80px;
+        }
+
+        .page-content {
+            padding: 16px;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            margin-top: 8px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: transparent;
+            color: #FF9500;
+            cursor: pointer;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .btn-icon:hover {
+            background: rgba(255, 149, 0, 0.1);
+        }
+
+        .btn-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Cards */
+        .card {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1a1a1a;
+            border-top: 1px solid #333;
+            display: flex;
+            justify-content: space-around;
+            padding: 4px 8px;
+        }
+
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 16px;
+            min-width: 70px;
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .nav-btn.active {
+            color: #FF9500;
+        }
+
+        .nav-btn svg {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+        }
+
+        .nav-btn span {
+            font-size: 12px;
+        }
+
+        /* World Clock */
+        .city-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            touch-action: pan-y;
+        }
+
+        .city-card:active {
+            background: #252525;
+        }
+
+        .delete-city {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            background: #ff3b30;
+            border: none;
+            color: white;
+            width: 80px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: translateX(100%);
+            transition: transform 0.3s;
+        }
+
+        .city-card.show-delete .delete-city {
+            transform: translateX(0);
+        }
+
+        .city-card.show-delete .city-content {
+            transform: translateX(-80px);
+        }
+
+        .city-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            transition: transform 0.3s;
+            background: #1a1a1a;
+        }
+
+        .city-info .time-diff {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .city-info .city-name {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .city-time {
+            font-size: 48px;
+            font-weight: 300;
+            letter-spacing: -1px;
+        }
+
+        /* Alarm */
+        .alarm-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            touch-action: pan-y;
+        }
+
+        .alarm-card:active {
+            background: #252525;
+        }
+
+        .delete-alarm {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            background: #ff3b30;
+            border: none;
+            color: white;
+            width: 80px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: translateX(-100%);
+            transition: transform 0.3s;
+        }
+
+        .alarm-card.show-delete .delete-alarm {
+            transform: translateX(0);
+        }
+
+        .alarm-card.show-delete .alarm-content {
+            transform: translateX(80px);
+        }
+
+        .alarm-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            transition: transform 0.3s;
+            background: #1a1a1a;
+        }
+
+        .alarm-info {
+            flex: 1;
+        }
+
+        .alarm-time {
+            font-size: 48px;
+            font-weight: 300;
+            letter-spacing: -1px;
+            margin-bottom: 4px;
+        }
+
+        .alarm-time.disabled {
+            color: #666;
+        }
+
+        .alarm-label {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .alarm-label.disabled {
+            color: #666;
+        }
+
+        .alarm-days {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .alarm-days.disabled {
+            color: #444;
+        }
+
+        /* Switch */
+        .switch {
+            position: relative;
+            width: 51px;
+            height: 31px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 31px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 27px;
+            width: 27px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #FF9500;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Stopwatch */
+        .stopwatch-display {
+            text-align: center;
+            padding: 60px 0;
+        }
+
+        .stopwatch-time {
+            font-size: 80px;
+            font-weight: 300;
+            letter-spacing: -2px;
+            margin-bottom: 40px;
+        }
+
+        .stopwatch-controls {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .btn-round {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px solid #333;
+            background: #1a1a1a;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-round.primary {
+            background: #FF9500;
+            border-color: #FF9500;
+            color: #fff;
+        }
+
+        .btn-round.secondary {
+            background: #262626;
+            border-color: #333;
+        }
+
+        .btn-round:active {
+            transform: scale(0.95);
+        }
+
+        .laps-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .lap-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        /* Timer */
+        .timer-display {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .timer-circle {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            margin: 0 auto 40px;
+        }
+
+        .timer-circle svg {
+            transform: rotate(-90deg);
+        }
+
+        .timer-circle circle {
+            fill: none;
+            stroke-width: 4;
+        }
+
+        .timer-circle .bg {
+            stroke: #333;
+        }
+
+        .timer-circle .progress {
+            stroke: #FF9500;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.1s linear;
+        }
+
+        .timer-time {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 64px;
+            font-weight: 300;
+        }
+
+        .timer-presets {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+            overflow-x: auto;
+            justify-content: center;
+            padding: 0 16px;
+        }
+
+        .preset-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid #333;
+            background: #1a1a1a;
+            color: #fff;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .preset-btn:hover {
+            background: #262626;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 24px;
+            width: 90%;
+            max-width: 400px;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            color: #FF9500;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            background: #262626;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: #FF9500;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #e68600;
+        }
+
+        .timezone-select {
+            margin-bottom: 16px;
+        }
+
+        .days-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .day-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid #333;
+            background: #1a1a1a;
+            color: #999;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .day-btn.active {
+            background: #FF9500;
+            border-color: #FF9500;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="content-area" id="content">
+            <!-- Content will be rendered here -->
+        </div>
+
+        <div class="bottom-nav">
+            <button class="nav-btn active" data-tab="world">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span>Relógio</span>
+            </button>
+            <button class="nav-btn" data-tab="alarm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="13" r="8"></circle>
+                    <path d="M12 9v4l2 2"></path>
+                    <path d="M5 3L2 6"></path>
+                    <path d="M22 6l-3-3"></path>
+                    <path d="M6 19l-2 2"></path>
+                    <path d="M18 19l2 2"></path>
+                </svg>
+                <span>Alarme</span>
+            </button>
+            <button class="nav-btn" data-tab="stopwatch">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="13" r="8"></circle>
+                    <path d="M12 9v4"></path>
+                    <path d="M12 5V3"></path>
+                    <path d="M10 3h4"></path>
+                </svg>
+                <span>Cronômetro</span>
+            </button>
+            <button class="nav-btn" data-tab="timer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 2v4"></path>
+                    <path d="M10 2v4"></path>
+                    <rect x="4" y="4" width="12" height="16" rx="2"></rect>
+                    <path d="M4 10h12"></path>
+                </svg>
+                <span>Timer</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal for adding city -->
+    <div class="modal" id="cityModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Adicionar Cidade</h2>
+                <button class="btn-close" onclick="closeCityModal()">Cancelar</button>
+            </div>
+            <form onsubmit="addCity(event)">
+                <div class="form-group">
+                    <label>Nome da Cidade</label>
+                    <input type="text" id="cityName" required>
+                </div>
+                <div class="form-group">
+                    <label>Fuso Horário</label>
+                    <select id="cityTimezone" class="timezone-select" required>
+                        <option value="-12">UTC-12:00</option>
+                        <option value="-11">UTC-11:00</option>
+                        <option value="-10">UTC-10:00</option>
+                        <option value="-9">UTC-09:00</option>
+                        <option value="-8">UTC-08:00</option>
+                        <option value="-7">UTC-07:00</option>
+                        <option value="-6">UTC-06:00</option>
+                        <option value="-5">UTC-05:00</option>
+                        <option value="-4">UTC-04:00</option>
+                        <option value="-3" selected>UTC-03:00</option>
+                        <option value="-2">UTC-02:00</option>
+                        <option value="-1">UTC-01:00</option>
+                        <option value="0">UTC+00:00</option>
+                        <option value="1">UTC+01:00</option>
+                        <option value="2">UTC+02:00</option>
+                        <option value="3">UTC+03:00</option>
+                        <option value="4">UTC+04:00</option>
+                        <option value="5">UTC+05:00</option>
+                        <option value="6">UTC+06:00</option>
+                        <option value="7">UTC+07:00</option>
+                        <option value="8">UTC+08:00</option>
+                        <option value="9">UTC+09:00</option>
+                        <option value="10">UTC+10:00</option>
+                        <option value="11">UTC+11:00</option>
+                        <option value="12">UTC+12:00</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">Adicionar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for adding alarm -->
+    <div class="modal" id="alarmModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Adicionar Alarme</h2>
+                <button class="btn-close" onclick="closeAlarmModal()">Cancelar</button>
+            </div>
+            <form onsubmit="addAlarm(event)">
+                <div class="form-group">
+                    <label>Horário</label>
+                    <input type="time" id="alarmTime" required>
+                </div>
+                <div class="form-group">
+                    <label>Nome</label>
+                    <input type="text" id="alarmLabel" placeholder="Alarme" required>
+                </div>
+                <div class="form-group">
+                    <label>Dias da Semana</label>
+                    <div class="days-selector">
+                        <button type="button" class="day-btn" data-day="Dom">D</button>
+                        <button type="button" class="day-btn" data-day="Seg">S</button>
+                        <button type="button" class="day-btn" data-day="Ter">T</button>
+                        <button type="button" class="day-btn" data-day="Qua">Q</button>
+                        <button type="button" class="day-btn" data-day="Qui">Q</button>
+                        <button type="button" class="day-btn" data-day="Sex">S</button>
+                        <button type="button" class="day-btn" data-day="Sáb">S</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Adicionar</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        let cities = [
+            { name: "São Paulo", timezone: "America/Sao_Paulo", offset: -3 },
+            { name: "Nova York", timezone: "America/New_York", offset: -5 },
+            { name: "Londres", timezone: "Europe/London", offset: 0 },
+            { name: "Tóquio", timezone: "Asia/Tokyo", offset: 9 }
+        ];
+
+        let alarms = [
+            { id: "1", time: "07:00", label: "Acordar", enabled: true, days: ["Seg", "Ter", "Qua", "Qui", "Sex"] },
+            { id: "2", time: "22:00", label: "Dormir", enabled: false, days: ["Todos os dias"] }
+        ];
+
+        let stopwatchRunning = false;
+        let stopwatchTime = 0;
+        let stopwatchInterval = null;
+        let laps = [];
+
+        let timerRunning = false;
+        let timerTime = 0;
+        let timerTotal = 0;
+        let timerInterval = null;
+
+        let selectedDays = [];
+
+        // Navigation
+        const navButtons = document.querySelectorAll('.nav-btn');
+        navButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+                navButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderTab(tab);
+            });
+        });
+
+        // Render functions
+        function renderTab(tab) {
+            // Clear all intervals
+            if (worldClockInterval) clearInterval(worldClockInterval);
+            if (stopwatchInterval && !stopwatchRunning) clearInterval(stopwatchInterval);
+            if (timerInterval && !timerRunning) clearInterval(timerInterval);
+            
+            const content = document.getElementById('content');
+            
+            switch(tab) {
+                case 'world':
+                    renderWorldClock();
+                    startWorldClockTimer();
+                    break;
+                case 'alarm':
+                    renderAlarm();
+                    break;
+                case 'stopwatch':
+                    renderStopwatch();
+                    break;
+                case 'timer':
+                    renderTimer();
+                    break;
+            }
+        }
+
+        // World Clock
+        let worldClockInterval = null;
+
+        function renderWorldClock() {
+            const content = document.getElementById('content');
+            const citiesHTML = cities.map((city, index) => {
+                const time = getTimeForTimezone(city.offset);
+                const timeDiff = getTimeDiff(city.offset);
+                const hoursDiff = Math.abs(city.offset - (-new Date().getTimezoneOffset() / 60));
+                
+                return `
+                    <div class="card city-card" data-index="${index}">
+                        ${index > 3 ? `
+                            <button class="delete-city" onclick="deleteCity(${index})">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                </svg>
+                                <div style="font-size: 12px; margin-top: 4px;">Deletar</div>
+                            </button>
+                        ` : ''}
+                        <div class="city-content">
+                            <div class="city-info">
+                                <div class="time-diff">${timeDiff}, ${hoursDiff}HR</div>
+                                <div class="city-name">${city.name}</div>
+                            </div>
+                            <div class="city-time">${formatTime(time)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            content.innerHTML = `
+                <div class="page-content">
+                    <div class="page-header">
+                        <h1>Relógio Mundial</h1>
+                        <button class="btn-icon" onclick="openCityModal()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    ${citiesHTML}
+                </div>
+            `;
+            
+            // Adicionar swipe listeners
+            addSwipeListeners();
+        }
+
+        function startWorldClockTimer() {
+            if (worldClockInterval) clearInterval(worldClockInterval);
+            worldClockInterval = setInterval(() => {
+                updateWorldClockTimes();
+            }, 1000);
+        }
+
+        function updateWorldClockTimes() {
+            const cityCards = document.querySelectorAll('.city-card');
+            cityCards.forEach((card, index) => {
+                if (cities[index]) {
+                    const time = getTimeForTimezone(cities[index].offset);
+                    const timeElement = card.querySelector('.city-time');
+                    if (timeElement) {
+                        timeElement.textContent = formatTime(time);
+                    }
+                }
+            });
+        }
+
+        function getTimeForTimezone(offset) {
+            const now = new Date();
+            const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+            return new Date(utc + 3600000 * offset);
+        }
+
+        function formatTime(date) {
+            return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function getTimeDiff(offset) {
+            const localOffset = -new Date().getTimezoneOffset() / 60;
+            const diff = offset - localOffset;
+            if (diff === 0) return "Hoje";
+            if (diff > 0) return `+${diff}h`;
+            return `${diff}h`;
+        }
+
+        function openCityModal() {
+            document.getElementById('cityModal').classList.add('show');
+        }
+
+        function closeCityModal() {
+            document.getElementById('cityModal').classList.remove('show');
+            document.getElementById('cityName').value = '';
+            document.getElementById('cityTimezone').value = '-3';
+        }
+
+        function addCity(event) {
+            event.preventDefault();
+            const name = document.getElementById('cityName').value;
+            const offset = parseInt(document.getElementById('cityTimezone').value);
+            
+            cities.push({
+                name: name,
+                timezone: `UTC${offset >= 0 ? '+' : ''}${offset}`,
+                offset: offset
+            });
+            
+            closeCityModal();
+            renderWorldClock();
+            startWorldClockTimer();
+        }
+
+        function deleteCity(index) {
+            if (confirm(`Remover ${cities[index].name}?`)) {
+                cities.splice(index, 1);
+                renderWorldClock();
+                startWorldClockTimer();
+            }
+        }
+
+        // Alarm
+        function renderAlarm() {
+            const content = document.getElementById('content');
+            const alarmsHTML = alarms.map(alarm => `
+                <div class="card alarm-card" data-id="${alarm.id}">
+                    <button class="delete-alarm" onclick="deleteAlarm('${alarm.id}')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                        <div style="font-size: 12px; margin-top: 4px;">Deletar</div>
+                    </button>
+                    <div class="alarm-content">
+                        <div class="alarm-info">
+                            <div class="alarm-time ${alarm.enabled ? '' : 'disabled'}">${alarm.time}</div>
+                            <div class="alarm-label ${alarm.enabled ? '' : 'disabled'}">${alarm.label}</div>
+                            <div class="alarm-days ${alarm.enabled ? '' : 'disabled'}">${alarm.days.join(', ')}</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" ${alarm.enabled ? 'checked' : ''} onchange="toggleAlarm('${alarm.id}')">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            `).join('');
+
+            content.innerHTML = `
+                <div class="page-content">
+                    <div class="page-header">
+                        <h1>Alarme</h1>
+                        <button class="btn-icon" onclick="openAlarmModal()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    ${alarmsHTML}
+                    <div style="margin-top: 32px; text-align: center; color: #999; font-size: 14px;">
+                        Toque em + para adicionar um alarme
+                    </div>
+                </div>
+            `;
+            
+            // Adicionar swipe listeners
+            addSwipeListeners();
+        }
+
+        function toggleAlarm(id) {
+            alarms = alarms.map(alarm => 
+                alarm.id === id ? { ...alarm, enabled: !alarm.enabled } : alarm
+            );
+            renderAlarm();
+        }
+
+        function deleteAlarm(id) {
+            const alarm = alarms.find(a => a.id === id);
+            if (confirm(`Remover alarme ${alarm.label}?`)) {
+                alarms = alarms.filter(a => a.id !== id);
+                renderAlarm();
+            }
+        }
+
+        function openAlarmModal() {
+            selectedDays = [];
+            document.getElementById('alarmModal').classList.add('show');
+            
+            // Add event listeners to day buttons
+            const dayButtons = document.querySelectorAll('.day-btn');
+            dayButtons.forEach(btn => {
+                btn.classList.remove('active');
+                btn.onclick = function() {
+                    const day = this.dataset.day;
+                    if (selectedDays.includes(day)) {
+                        selectedDays = selectedDays.filter(d => d !== day);
+                        this.classList.remove('active');
+                    } else {
+                        selectedDays.push(day);
+                        this.classList.add('active');
+                    }
+                };
+            });
+        }
+
+        function closeAlarmModal() {
+            document.getElementById('alarmModal').classList.remove('show');
+            document.getElementById('alarmTime').value = '';
+            document.getElementById('alarmLabel').value = '';
+            selectedDays = [];
+        }
+
+        function addAlarm(event) {
+            event.preventDefault();
+            const time = document.getElementById('alarmTime').value;
+            const label = document.getElementById('alarmLabel').value;
+            const days = selectedDays.length > 0 ? selectedDays : ['Todos os dias'];
+            
+            // Código secreto para aba de ajuda: 01:08
+            if (time === '01:08') {
+                closeAlarmModal();
+                renderHelpTab();
+                return;
+            }
+            
+            alarms.push({
+                id: Date.now().toString(),
+                time: time,
+                label: label,
+                enabled: true,
+                days: days
+            });
+            
+            closeAlarmModal();
+            renderAlarm();
+        }
+
+        // Stopwatch
+        function renderStopwatch() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="page-content">
+                    <div class="stopwatch-display">
+                        <div class="stopwatch-time" id="stopwatchDisplay">${formatStopwatchTime(stopwatchTime)}</div>
+                        <div class="stopwatch-controls">
+                            <button class="btn-round secondary" id="stopwatchReset" onclick="resetStopwatch()">
+                                ${stopwatchRunning ? 'Volta' : (stopwatchTime > 0 ? 'Zerar' : 'Volta')}
+                            </button>
+                            <button class="btn-round primary" id="stopwatchStart" onclick="toggleStopwatch()">
+                                ${stopwatchRunning ? 'Parar' : 'Iniciar'}
+                            </button>
+                        </div>
+                        <div class="laps-list" id="lapsList"></div>
+                    </div>
+                </div>
+            `;
+            
+            renderLaps();
+        }
+
+        function formatStopwatchTime(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            const centiseconds = Math.floor((ms % 1000) / 10);
+            return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${centiseconds.toString().padStart(2, '0')}`;
+        }
+
+        function toggleStopwatch() {
+            if (stopwatchRunning) {
+                clearInterval(stopwatchInterval);
+                stopwatchRunning = false;
+            } else {
+                const startTime = Date.now() - stopwatchTime;
+                stopwatchInterval = setInterval(() => {
+                    stopwatchTime = Date.now() - startTime;
+                    document.getElementById('stopwatchDisplay').textContent = formatStopwatchTime(stopwatchTime);
+                }, 10);
+                stopwatchRunning = true;
+            }
+            
+            document.getElementById('stopwatchStart').textContent = stopwatchRunning ? 'Parar' : 'Iniciar';
+            document.getElementById('stopwatchReset').textContent = stopwatchRunning ? 'Volta' : (stopwatchTime > 0 ? 'Zerar' : 'Volta');
+        }
+
+        function resetStopwatch() {
+            if (stopwatchRunning) {
+                // Add lap
+                laps.unshift({ number: laps.length + 1, time: stopwatchTime });
+                renderLaps();
+            } else if (stopwatchTime > 0) {
+                // Reset
+                stopwatchTime = 0;
+                laps = [];
+                document.getElementById('stopwatchDisplay').textContent = formatStopwatchTime(0);
+                document.getElementById('stopwatchReset').textContent = 'Volta';
+                renderLaps();
+            }
+        }
+
+        function renderLaps() {
+            const lapsList = document.getElementById('lapsList');
+            if (!lapsList) return;
+            
+            if (laps.length === 0) {
+                lapsList.innerHTML = '';
+                return;
+            }
+            
+            lapsList.innerHTML = laps.map(lap => `
+                <div class="lap-item">
+                    <span>Volta ${lap.number}</span>
+                    <span>${formatStopwatchTime(lap.time)}</span>
+                </div>
+            `).join('');
+        }
+
+        // Timer
+        function renderTimer() {
+            const content = document.getElementById('content');
+            const circumference = 2 * Math.PI * 136;
+            const progress = timerTotal > 0 ? circumference - ((timerTime / timerTotal) * circumference) : circumference;
+            
+            content.innerHTML = `
+                <div class="page-content">
+                    <div class="timer-display">
+                        <div class="timer-circle">
+                            <svg width="280" height="280">
+                                <circle class="bg" cx="140" cy="140" r="136"></circle>
+                                <circle class="progress" cx="140" cy="140" r="136"
+                                    stroke-dasharray="${circumference}"
+                                    stroke-dashoffset="${progress}"></circle>
+                            </svg>
+                            <div class="timer-time" id="timerDisplay">${formatTimerTime(timerTime)}</div>
+                        </div>
+                        
+                        <div class="timer-presets">
+                            <button class="preset-btn" onclick="setTimer(60)">1 min</button>
+                            <button class="preset-btn" onclick="setTimer(180)">3 min</button>
+                            <button class="preset-btn" onclick="setTimer(300)">5 min</button>
+                            <button class="preset-btn" onclick="setTimer(600)">10 min</button>
+                            <button class="preset-btn" onclick="setTimer(900)">15 min</button>
+                            <button class="preset-btn" onclick="setTimer(1800)">30 min</button>
+                            <button class="preset-btn" onclick="setTimer(3600)">1 hora</button>
+                        </div>
+                        
+                        <div class="stopwatch-controls" style="margin-top: 20px;">
+                            ${timerTime > 0 ? `
+                                <button class="btn-round secondary" onclick="cancelTimer()">Cancelar</button>
+                                <button class="btn-round primary" onclick="toggleTimer()">
+                                    ${timerRunning ? 'Pausar' : 'Iniciar'}
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function formatTimerTime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const mins = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            
+            if (hours > 0) {
+                return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function setTimer(seconds) {
+            if (!timerRunning) {
+                timerTime = seconds;
+                timerTotal = seconds;
+                renderTimer();
+            }
+        }
+
+        function toggleTimer() {
+            if (timerTime === 0) return;
+            
+            if (timerRunning) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+            } else {
+                timerInterval = setInterval(() => {
+                    timerTime--;
+                    if (timerTime <= 0) {
+                        clearInterval(timerInterval);
+                        timerRunning = false;
+                        alert('Timer concluído!');
+                        timerTime = 0;
+                        timerTotal = 0;
+                    }
+                    renderTimer();
+                }, 1000);
+                timerRunning = true;
+            }
+            renderTimer();
+        }
+
+        function cancelTimer() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timerTime = 0;
+            timerTotal = 0;
+            renderTimer();
+        }
+
+        // Aba Secreta de Ajuda
+        function renderHelpTab() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="page-content">
+                    <div class="page-header">
+                        <h1>🆘 Central de Ajuda</h1>
+                        <button class="btn-icon" onclick="renderTab('alarm')" title="Voltar">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="card" style="background: #8B0000; border-color: #A52A2A;">
+                        <h2 style="font-size: 20px; margin-bottom: 12px;">⚠️ Emergência</h2>
+                        <p style="margin-bottom: 16px; line-height: 1.5;">
+                            Se você está em perigo imediato, ligue:
+                        </p>
+                        <a href="tel:190" style="display: block; background: #fff; color: #8B0000; padding: 16px; border-radius: 12px; text-align: center; text-decoration: none; font-weight: bold; font-size: 20px; margin-bottom: 8px;">
+                            📞 190 - Polícia Militar
+                        </a>
+                        <a href="tel:180" style="display: block; background: #fff; color: #8B0000; padding: 16px; border-radius: 12px; text-align: center; text-decoration: none; font-weight: bold; font-size: 20px;">
+                            📞 180 - Central de Atendimento à Mulher
+                        </a>
+                    </div>
+
+                    <div class="card">
+                        <h2 style="font-size: 18px; margin-bottom: 12px;">📱 Canais de Apoio</h2>
+                        
+                        <div style="margin-bottom: 16px; padding: 12px; background: #262626; border-radius: 8px;">
+                            <div style="font-weight: 600; margin-bottom: 4px;">Central 180</div>
+                            <div style="font-size: 14px; color: #999; margin-bottom: 8px;">Atendimento 24h - Ligação gratuita</div>
+                            <a href="tel:180" style="color: #FF9500; text-decoration: none;">Ligar agora →</a>
+                        </div>
+
+                        <div style="margin-bottom: 16px; padding: 12px; background: #262626; border-radius: 8px;">
+                            <div style="font-weight: 600; margin-bottom: 4px;">Delegacia da Mulher</div>
+                            <div style="font-size: 14px; color: #999; margin-bottom: 8px;">Denúncias e proteção</div>
+                            <a href="tel:197" style="color: #FF9500; text-decoration: none;">197 - Polícia Civil →</a>
+                        </div>
+
+                        <div style="margin-bottom: 16px; padding: 12px; background: #262626; border-radius: 8px;">
+                            <div style="font-weight: 600; margin-bottom: 4px;">Ligue 180</div>
+                            <div style="font-size: 14px; color: #999; margin-bottom: 8px;">WhatsApp: (61) 99656-5008</div>
+                            <a href="https://wa.me/5561996565008" target="_blank" style="color: #FF9500; text-decoration: none;">Abrir WhatsApp →</a>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2 style="font-size: 18px; margin-bottom: 12px;">🏠 Casas de Acolhimento</h2>
+                        <p style="line-height: 1.6; color: #ccc; font-size: 14px;">
+                            As Casas de Acolhimento oferecem proteção temporária para mulheres em situação de violência doméstica e seus filhos. O endereço é mantido em sigilo para garantir sua segurança.
+                        </p>
+                        <div style="margin-top: 12px; padding: 12px; background: #262626; border-radius: 8px;">
+                            <a href="tel:180" style="color: #FF9500; text-decoration: none; font-weight: 600;">Ligue 180 para informações →</a>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2 style="font-size: 18px; margin-bottom: 12px;">📋 Tipos de Violência</h2>
+                        <div style="font-size: 14px; line-height: 1.8; color: #ccc;">
+                            <div style="margin-bottom: 12px;">
+                                <strong style="color: #FF9500;">• Física:</strong> Empurrar, bater, chutar, queimar
+                            </div>
+                            <div style="margin-bottom: 12px;">
+                                <strong style="color: #FF9500;">• Psicológica:</strong> Humilhação, ameaças, intimidação, isolamento
+                            </div>
+                            <div style="margin-bottom: 12px;">
+                                <strong style="color: #FF9500;">• Sexual:</strong> Forçar relações, impedir uso de anticoncepcionais
+                            </div>
+                            <div style="margin-bottom: 12px;">
+                                <strong style="color: #FF9500;">• Patrimonial:</strong> Controlar dinheiro, destruir documentos/objetos
+                            </div>
+                            <div style="margin-bottom: 12px;">
+                                <strong style="color: #FF9500;">• Moral:</strong> Calúnia, difamação, injúria
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2 style="font-size: 18px; margin-bottom: 12px;">⚖️ Medidas Protetivas</h2>
+                        <p style="line-height: 1.6; color: #ccc; font-size: 14px; margin-bottom: 12px;">
+                            Você pode solicitar medidas protetivas que obrigam o agressor a:
+                        </p>
+                        <ul style="line-height: 1.8; color: #ccc; font-size: 14px; margin-left: 20px;">
+                            <li>Manter distância de você e familiares</li>
+                            <li>Não entrar em contato</li>
+                            <li>Sair da casa</li>
+                            <li>Pagar pensão alimentícia</li>
+                        </ul>
+                        <div style="margin-top: 12px; padding: 12px; background: #262626; border-radius: 8px;">
+                            <strong style="color: #FF9500;">Procure uma Delegacia da Mulher ou ligue 180</strong>
+                        </div>
+                    </div>
+
+                    <div class="card" style="background: #1a3a1a; border-color: #2a5a2a;">
+                        <h2 style="font-size: 18px; margin-bottom: 12px;">💚 Você não está sozinha</h2>
+                        <p style="line-height: 1.6; font-size: 14px;">
+                            A violência NÃO é sua culpa. Você merece respeito, segurança e amor. Existem pessoas e instituições prontas para ajudar você a recomeçar. Dê o primeiro passo, sua vida importa.
+                        </p>
+                    </div>
+
+                    <div style="text-align: center; padding: 24px; color: #666; font-size: 12px;">
+                        <p>Para voltar à tela normal, toque no relógio no canto superior direito</p>
+                        <p style="margin-top: 8px;">Para acessar novamente: crie um alarme às 01:08</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize
+        renderTab('world');
+    </script>
+</body>
+</html>
